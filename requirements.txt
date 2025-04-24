@@ -1,0 +1,5 @@
+tensorflow == 2.15.0
+streamlit
+contractions
+nltk
+scikit-learn
