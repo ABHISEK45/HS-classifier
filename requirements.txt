@@ -1,5 +1,15 @@
-tensorflow == 2.15.0
-streamlit
-contractions
-nltk
+# Model and app
+tensorflow==2.15.0   # Keras Tokenizer/pad_sequences used here were removed in Keras 3 (TF 2.16+)
+numpy
+pandas
 scikit-learn
+nltk
+contractions
+streamlit
+
+# Notebooks only
+matplotlib
+seaborn
+wordcloud
+tqdm
+kaggle
