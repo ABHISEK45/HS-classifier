@@ -6,7 +6,7 @@ A multi-label toxic comment classifier built with TensorFlow/Keras. Given a comm
 
 - Source: [Jigsaw Toxic Comment Classification Challenge](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge) on Kaggle. The data is not stored in this repo; the notebooks download it with the Kaggle API.
 - `train.csv`: 159,571 labeled comments. 143,346 have no label and 16,225 have at least one label. A comment can have several labels.
-- After text cleaning, 1,255 duplicate rows were dropped, leaving 158,316 comments for modeling.
+- After text cleaning, 1,255 duplicate rows were dropped, leaving 158,316 comments for modeling. The retraining run kept 158,311 (126,648 train / 15,831 validation / 15,832 test).
 
 Label counts in `train.csv`:
 
@@ -46,19 +46,22 @@ About 21.3M trainable parameters, most of them in the embedding layer. Trained w
 
 ## Results
 
-Validation AUC per epoch (Keras `AUC` metric over all six labels):
+The model in this repo (`model_TEST.h5`) comes from a retraining run with the same code and settings (`train_model_colab.ipynb`, TensorFlow 2.21 with tf-keras), because the file from the original run was lost.
+
+Retraining run (published model), Keras `AUC` metric over all six labels:
 
 | Epoch | Train loss | Train AUC | Val loss | Val AUC |
 |---|---|---|---|---|
-| 1 | 0.1084 | 0.8876 | 0.0522 | 0.9764 |
-| 2 | 0.0503 | 0.9793 | 0.0493 | **0.9798** |
-| 3 | 0.0424 | 0.9866 | 0.0497 | 0.9737 |
-| 4 | 0.0371 | 0.9901 | 0.0512 | 0.9705 |
-| 5 | 0.0333 | 0.9925 | 0.0532 | 0.9700 |
+| 1 | 0.1103 | 0.8904 | 0.0559 | **0.9744** |
+| 2 | 0.0506 | 0.9795 | 0.0523 | 0.9716 |
+| 3 | 0.0412 | 0.9878 | 0.0522 | 0.9721 |
+| 4 | 0.0361 | 0.9914 | 0.0549 | 0.9672 |
+| 5 | 0.0328 | 0.9930 | 0.0588 | 0.9601 |
 
-- Best validation AUC: **0.9798** at epoch 2. Validation loss rises after epoch 2, so the model starts to overfit; the epoch 2 weights were restored for evaluation.
-- Held-out test split (15,832 comments): ROC AUC of **0.98**, computed over all labels pooled together (micro-averaged). The notebook only reports it rounded to two decimals.
-- Predictions were also generated for the Kaggle competition test set, but they were not submitted, so there is no Kaggle leaderboard score.
+- Published model: best validation AUC **0.9744** at epoch 1, and those weights were restored. On the held-out test split (15,832 comments), its ROC AUC is **0.9778**, with all six labels pooled together (micro-averaged).
+- Original run (`hateClassifier_LSTM.ipynb`): validation AUC per epoch 0.9764, **0.9798**, 0.9737, 0.9705, 0.9700, so the best was 0.9798 at epoch 2. That notebook reports test ROC AUC only rounded, as 0.98.
+- In both runs, validation loss rises and validation AUC falls after the first epoch or two, while training AUC keeps climbing. The model overfits quickly, so the checkpoint keeps the best epoch.
+- The original notebook also generated predictions for the Kaggle competition test set. They were never submitted, so there is no leaderboard score.
 
 Per-label AUC, precision, recall and F1 were not computed.
 
@@ -72,6 +75,8 @@ The notebooks were written for Google Colab with a GPU (Python 3.10).
 
 The two notebooks are independent; the LSTM notebook does not need anything from the EDA notebook.
 
+To reproduce the published model, use `train_model_colab.ipynb` instead of step 3. It runs the same pipeline on current Colab (TensorFlow 2.21 with tf-keras). It reads your Kaggle credentials from Colab Secrets (`KAGGLE_USERNAME`, `KAGGLE_KEY`), so no key file is uploaded, and it saves `model_TEST.h5` and `tokenizer.pkl`.
+
 To run locally instead, install the packages below, skip the `google.colab` upload cell, and put `kaggle.json` in `~/.kaggle/` yourself.
 
 ```
@@ -84,7 +89,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-`app.py` needs `model_TEST.h5` and `tokenizer.pkl` in the repo root. Note: `model_TEST.h5` in this repo is a Git LFS pointer and the model file itself is not currently available, so you need to train the model with the LSTM notebook first to produce it.
+`app.py` loads `model_TEST.h5` and `tokenizer.pkl` from the repo root. Both were saved with tf-keras (Keras 2), so `app.py` sets `TF_USE_LEGACY_KERAS=1` before importing TensorFlow, and `requirements.txt` pins `tensorflow` and `tf-keras` 2.21.0. If you retrain, replace both files together, because the model only works with the tokenizer from its own run.
 
 ## Repo structure
 
@@ -93,8 +98,9 @@ streamlit run app.py
 ├── hateClassifier_EDA.ipynb    # data download and exploratory analysis
 ├── hateClassifier_LSTM.ipynb   # preprocessing, tokenizer, BiLSTM training and evaluation
 ├── app.py                      # Streamlit app for classifying a single comment
-├── tokenizer.pkl               # fitted Keras tokenizer used by app.py
-├── model_TEST.h5               # trained model (Git LFS pointer, see note above)
+├── tokenizer.pkl               # fitted tokenizer from the same run as model_TEST.h5
+├── train_model_colab.ipynb     # retraining run that produced the published model
+├── model_TEST.h5               # trained model (82 MB, saved without optimizer state)
 └── requirements.txt
 ```
 
