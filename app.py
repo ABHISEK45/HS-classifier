@@ -1,3 +1,6 @@
+import os
+os.environ["TF_USE_LEGACY_KERAS"] = "1"  # model and tokenizer were saved with tf-keras (Keras 2); must be set before importing tensorflow
+
 import streamlit as st # type: ignore
 import pandas as pd # type: ignore
 import tensorflow as tf # type: ignore
@@ -19,6 +22,7 @@ from sklearn.feature_extraction.text import CountVectorizer # type: ignore
 
 nltk.download('stopwords')
 nltk.download('punkt')
+nltk.download('punkt_tab')
 stopwords = set(nltk.corpus.stopwords.words('english'))
 def stopWords_removal(text):
     words = word_tokenize(text)
@@ -54,7 +58,7 @@ def processing(text):
 
     return text
 
-#@st.cache(allow_output_mutation=True)
+@st.cache_resource
 def load_model():
     model_path = 'model_TEST.h5'
     model = tf.keras.models.load_model(model_path)

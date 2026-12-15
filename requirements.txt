@@ -1,5 +1,6 @@
 # Model and app
-tensorflow==2.15.0   # Keras Tokenizer/pad_sequences used here were removed in Keras 3 (TF 2.16+)
+tensorflow==2.21.0
+tf-keras==2.21.0     # model_TEST.h5 and tokenizer.pkl were saved with tf-keras (Keras 2)
 numpy
 pandas
 scikit-learn
